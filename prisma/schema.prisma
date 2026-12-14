@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  attempts SimulationAttempt[]
+
+  @@map("users")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Simulation {
+  id          String    @id @default(cuid())
+  type        SimType
+  title       String
+  description String
+  content     Json
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+
+  attempts SimulationAttempt[]
+
+  @@map("simulations")
+}
+
+enum SimType {
+  SMS
+  EMAIL
+  POPUP
+}
+
+model SimulationAttempt {
+  id             String    @id @default(cuid())
+  userId         String
+  simulationId   String
+  isComplete     Boolean   @default(false)
+  startedAt      DateTime  @default(now())
+  completedAt    DateTime?
+  decisionTime   Int?      // seconds until first action
+  completionTime Int?      // seconds until complete
+  reportTime     Int?      // seconds until reported (null if not reported)
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  simulation Simulation @relation(fields: [simulationId], references: [id], onDelete: Cascade)
+  actions    UserAction[]
+  riskScore  RiskScore?
+
+  @@map("simulation_attempts")
+}
+
+model UserAction {
+  id         String     @id @default(cuid())
+  attemptId  String
+  actionType ActionType
+  createdAt  DateTime   @default(now())
+
+  attempt SimulationAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@map("user_actions")
+}
+
+enum ActionType {
+  CLICKED_LINK       
+  OPENED_ATTACHMENT
+  SUBMITTED_FORM
+  INTERACTED_POPUP
+  FALSE_REPORT
+  REPORTED_PHISHING
+  IGNORED
+
+  OPENED_NORMAL_MESSAGE
+  CLICKED_PHISHING_LINK
+  REPORTED_NORMAL_AS_SPAM
+  DELETED_NORMAL
+  DELETED_PHISHING
+  OPENED_PHISHING_MESSAGE
+}
+
+model RiskScore {
+  id        String    @id @default(cuid())
+  attemptId String    @unique
+  score     Int
+  riskLevel RiskLevel
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  attempt SimulationAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@map("risk_scores")
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}

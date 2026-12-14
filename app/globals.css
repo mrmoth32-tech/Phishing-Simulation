@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+    display: none;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.happy-font {
+    font-family: var(--font-happy), sans-serif;
+}
+
+@font-face {
+    font-family: "happy";
+    src: url("/fonts/happy.ttf") format("truetype");
+    font-display: swap;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+
+
+:root {
+    --font-thai: "Noto Sans Thai";
+}
+
+body {
+    font-family: var(--font-thai), "Segoe UI", sans-serif;
+}
