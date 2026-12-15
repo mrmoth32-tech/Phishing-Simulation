@@ -108,15 +108,7 @@ export default function AdminPage() {
           <span >Dashboard</span>
         </div>
         <div className="flex items-center gap-4">
-          <Link
-            href="/dashboard"
-            className="rounded-full bg-slate-700 px-4 py-2 text-white hover:bg-slate-600"
-          >
-            แดชบอร์ด
-          </Link>
-
           <ProfileDropdown name={session?.user?.name} email={session?.user?.email} />
-
         </div>
       </nav>
 
