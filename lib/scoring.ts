@@ -33,10 +33,19 @@ export function calculateScore(actions: ActionType[]): number {
     if (action === "DELETED_PHISHING") bonus += 5;
   }
 
-  lost = Math.max(0, lost - bonus);
-  lost = Math.min(lost, 100);
+  bonus = Math.min(bonus, 20, lost * 0.5);
+  let score = Math.round(100 - Math.min(lost - bonus, 100));
 
-  return Math.max(0, Math.round(100 - lost));
+  if (seen.has("SUBMITTED_FORM")) score = Math.min(score, 49);
+  else if (
+    ["CLICKED_PHISHING_LINK", "OPENED_ATTACHMENT", "INTERACTED_POPUP"].some(
+      (a) => seen.has(a as ActionType)
+    )
+  ) {
+    score = Math.min(score, 79);
+  }
+
+  return Math.max(0, score);
 }
 
 // risk level

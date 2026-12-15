@@ -101,6 +101,7 @@ export default function PopupSimulation() {
     if (!popup) return;
 
     setActive(null);
+    setFirstActionDone(true);
     setNextIndex((i) => i + 1);
     if (actionType) recordAction(actionType);
     if (!popup.isFollowUp) setHistory((h) => [...h, { popup, outcome }]);

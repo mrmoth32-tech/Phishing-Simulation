@@ -14,7 +14,7 @@ export function getTips(history: { actions: string[] }[]): Tip[] {
   if (allActions.includes("SUBMITTED_FORM")) {
     add(Lock, "ไม่ต้องกรอกข้อมูลส่วนตัวทุกครั้งที่ได้รับข้อความ");
   }
-  if (allActions.includes("CLICKED_LINK")) {
+  if (allActions.includes("CLICKED_PHISHING_LINK")) {
     add(Link2, "ก่อนคลิกลิงก์ใด ๆ ให้วางเมาส์เหนือมันเพื่อดู URL จริง — เว็บไซต์หลอกมักใช้โดเมนสะกดผิด");
   }
   if (allActions.includes("OPENED_ATTACHMENT")) {
@@ -23,14 +23,23 @@ export function getTips(history: { actions: string[] }[]): Tip[] {
   if (allActions.includes("INTERACTED_POPUP")) {
     add(TriangleAlert, "โปรแกรมแอนตี้ไวรัสจริงไม่แสดงคำเตือนภายในเบราว์เซอร์ — ปิดหน้าต่างป๊อปอัพที่ดูน่าสงสัยโดยไม่คลิก.");
   }
-  if (allActions.includes("FALSE_REPORT")) {
+  if (allActions.includes("FALSE_REPORT") || allActions.includes("REPORTED_NORMAL_AS_SPAM")) {
     add(Search, "อย่ารีบรายงาน — ข้อความเร่งด่วนทุกข้อความไม่ได้เป็นฟิชชิง — ตรวจสอบโดยติดต่อผู้ส่งโดยตรง");
   }
 
-  const goodActions = ["REPORTED_PHISHING", "IGNORED"];
-  if (history.every((h) => h.actions.every((a) => goodActions.includes(a)))) {
+  const risky = [
+    "SUBMITTED_FORM",
+    "CLICKED_PHISHING_LINK",
+    "OPENED_ATTACHMENT",
+    "INTERACTED_POPUP",
+    "REPORTED_NORMAL_AS_SPAM",
+    "FALSE_REPORT",
+  ];
+  const handled = ["REPORTED_PHISHING", "DELETED_PHISHING"];
+  if (!allActions.some((a) => risky.includes(a)) && allActions.some((a) => handled.includes(a))) {
     add(ShieldCheck, "ยอดเยี่ยม! คุณหลีกเลี่ยงฟิชชิงอย่างถูกต้อง");
   }
+
   if (tips.length === 0) {
     add(CircleCheck, "ทำการทดสอบต่อไปเพื่อรับเคล็ดลับความปลอดภัยส่วนบุคคล");
   }

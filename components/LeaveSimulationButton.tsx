@@ -18,13 +18,9 @@ export default function LeaveSimulationButton({ attemptId, firstActionDone, resu
     async function handleBack() {
         if (loading) return;
 
-        // FIX: previously required BOTH attemptId AND firstActionDone, so
-        // leaving after only auto-dismissed popups (which record no action
-        // on purpose) skipped /api/attempts/complete entirely — attempt
-        // stayed isComplete:false forever and no score/history row was ever
-        // created. An attempt existing at all is reason enough to finalize
-        // it; firstActionDone is no longer part of this check.
-        if (!attemptId) {
+        // Only finalize an attempt if the user has taken at least one action
+        // (or completed at least one popup in popup simulation).
+        if (!attemptId || !firstActionDone) {
             router.push("/simulation");
             return;
         }
