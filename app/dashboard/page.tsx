@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { getTips } from "@/lib/tips";
-
+import Link from "next/link";
 import ProfileDropdown from "@/components/ProfileDropdown";
 import { DashboardSkeleton } from "@/components/loading/DashboardSkeleton";
 import StartButton from "@/components/StartButton";
@@ -129,6 +129,17 @@ export default function DashboardPage() {
 
         <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs sm:gap-4 sm:text-base">
           <StartButton />
+
+          {(session?.user as any)?.role === "ADMIN" && (
+            <Link
+              href="/admin"
+              className="rounded-full px-3 py-2 text-[#fadb00ff] sm:px-4 border border-[#fadb00ff]"
+
+            >
+              แอดมิน
+            </Link>
+          )}
+
           <ProfileDropdown name={session?.user?.name} email={session?.user?.email} />
         </div>
       </nav>
